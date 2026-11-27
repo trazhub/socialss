@@ -331,6 +331,68 @@ h2 em { font-weight: 600; font-style: italic; color: var(--ink-soft); }
 .booking-success h3 { font-size: 30px; }
 .success-sub { color: var(--ink-soft); max-width: 46ch; font-size: 15px; }
 
+/* ---------------------------------------------------------------- 3D toys */
+.stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+
+/* Work: a grass block you can spin */
+.work-cube { display: none; }
+.webgl .section-head:has(.work-cube) { padding-right: 210px; }
+.webgl .work-cube { display: block; position: absolute; right: 0; bottom: -18px; width: 200px; height: 200px; cursor: grab; }
+.cube-note { position: absolute; left: -14px; bottom: 14px; margin: 0; color: var(--blue); font-size: 23px; transform: rotate(-9deg); pointer-events: none; opacity: 0; transition: opacity .4s; }
+.work-cube.is-3d .cube-note { opacity: 1; }
+
+/* Art: voxel stickers */
+.sticker-stage, .voxel-note { display: none; }
+.webgl .sticker-sheet { transform: rotate(1deg); padding: 14px 14px 18px; }
+.webgl .sticker-sheet .pix, .webgl .flat-note { display: none; }
+.webgl .sticker-stage { display: block; position: relative; flex-basis: 100%; width: 100%; max-width: 440px; aspect-ratio: 1; margin: 0 auto; }
+.webgl .voxel-note { display: inline; }
+
+/* Cards lean toward the cursor */
+.tilt::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+  background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 255, 255, .55), transparent 58%);
+  mix-blend-mode: soft-light; opacity: 0; transition: opacity .35s;
+}
+.tilt.is-tilting::after { opacity: 1; }
+.timeline li.tilt::after { display: none; }
+.feature .feature-visual.is-tilting { transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) scale(1.025); transition: transform .12s ease-out; }
+.desk .desk-item.is-in.is-tilting { transform: perspective(700px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(-4px); transition: transform .12s ease-out, box-shadow .25s; }
+.sticky.is-in.is-tilting { transform: perspective(700px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) rotate(.4deg) scale(1.015); transition: transform .12s ease-out; }
+.timeline li { transition: transform .3s cubic-bezier(.2, .7, .2, 1); }
+.timeline li.is-tilting { transform: perspective(600px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateX(6px); transition: transform .12s ease-out; }
+
+/* Journey: the pen follows your scroll */
+.timeline::before, .timeline::after { content: ""; position: absolute; left: 17px; top: 30px; bottom: 30px; width: 3px; border-radius: 3px; }
+.timeline::before { background: repeating-linear-gradient(var(--line) 0 6px, transparent 6px 11px); }
+.timeline::after { background: var(--ink); transform: scaleY(var(--progress, 0)); transform-origin: top; }
+.timeline li::before { z-index: 1; transition: background .3s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.timeline li:first-child::before { background: var(--paper-2); }
+.timeline li.is-passed::before { background: var(--yellow); transform: scale(1.18); }
+
+/* Contact: a tiny build plate */
+.sandbox-wrap { margin-top: 56px; --r: -.4deg; }
+.sandbox-wrap[hidden] { display: none; }
+.sandbox-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin-bottom: 10px; }
+.sandbox-title { font-size: 32px; color: var(--red); margin: 0; transform: rotate(-1.5deg); }
+.sandbox-help { font: 500 12.5px/1.4 var(--mono); color: var(--ink-soft); margin: 0; }
+.sandbox {
+  position: relative; height: clamp(250px, 28vw, 330px); overflow: hidden;
+  background: var(--card); border: 1.6px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--ink);
+  user-select: none; -webkit-user-select: none; cursor: crosshair;
+}
+.sandbox-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.hotbar { display: flex; gap: 8px; padding: 6px; background: var(--ink); border-radius: 10px; }
+.slot {
+  position: relative; width: 42px; height: 42px; padding: 0; border: 2px solid #4a463f; border-radius: 6px;
+  background: #3a3732 center / 76% no-repeat; image-rendering: pixelated; transition: transform .15s, border-color .15s;
+}
+.slot span { position: absolute; left: 3px; top: 1px; font: 500 10px/1 var(--mono); color: #fff; text-shadow: 1px 1px 0 #000; }
+.slot:hover { transform: translateY(-2px); }
+.slot[aria-pressed="true"] { border-color: var(--yellow); transform: translateY(-3px); box-shadow: 0 0 0 2px var(--yellow); }
+@media (hover: none) { .for-mouse { display: none; } }
+@media (hover: hover) { .for-touch { display: none; } }
+
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 1020px) {
   .reels { grid-template-columns: 1fr; max-width: 400px; margin-inline: auto; }
@@ -356,6 +418,8 @@ h2 em { font-weight: 600; font-style: italic; color: var(--ink-soft); }
   .sticky-row { grid-template-columns: 1fr; margin-top: 0; }
   .sticky-lead { text-align: left; }
   .booking-body { grid-template-columns: 1fr; }
+  .webgl .section-head:has(.work-cube) { padding-right: 0; }
+  .webgl .work-cube { position: relative; right: auto; bottom: auto; width: 150px; height: 150px; margin: -30px 0 -24px auto; }
 }
 @media (max-width: 600px) {
   body { font-size: 16.5px; }

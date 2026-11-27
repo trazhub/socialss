@@ -37,8 +37,8 @@
     ]
   }
   </script>
-  <script type="module" crossorigin src="./assets/main-DqmieR0X.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/main-BkpqZXJ7.css">
+  <script type="module" crossorigin src="./assets/main-CUQ5XLZG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/main-cDYSQQC3.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -100,6 +100,9 @@
         <p class="hand kicker">01 / the work</p>
         <h2 id="workTitle">Things I’ve made <em>(and shipped)</em></h2>
         <p class="hand aside">most of it is Minecraft’s fault.</p>
+        <div class="work-cube" id="workCube" data-stage="cube">
+          <p class="hand cube-note" aria-hidden="true">spin me ↺</p>
+        </div>
       </header>
 
       <article class="feature reveal">
@@ -182,11 +185,12 @@
           </div>
         </div>
         <div class="sticker-sheet" aria-hidden="true">
+          <div class="sticker-stage" data-stage="stickers"></div>
           <span class="pix" data-pix="block"></span>
           <span class="pix" data-pix="pickaxe"></span>
           <span class="pix" data-pix="gem"></span>
           <span class="pix" data-pix="heart"></span>
-          <p class="hand">a tiny sticker sheet, drawn in code</p>
+          <p class="hand"><span class="flat-note">a tiny sticker sheet, drawn in code</span><span class="voxel-note">poke them · drag to spin · click to smash</span></p>
         </div>
       </div>
       <div class="reels-wrap">
@@ -313,6 +317,18 @@
         <li><a href="https://steamcommunity.com/id/Trazhub/" target="_blank" rel="noopener">Steam</a></li>
         <li><a href="https://open.spotify.com/user/31tj6hgdeqe5tgzupl4kcyjcn5ye" target="_blank" rel="noopener">Spotify</a></li>
       </ul>
+
+      <div class="sandbox-wrap reveal" id="sandboxWrap" hidden>
+        <div class="sandbox-head">
+          <p class="hand sandbox-title">before you go, build something.</p>
+          <p class="sandbox-help"><span class="for-mouse">click to place · click a side to build next to it · right-click to break · keys 1–6 pick a block</span><span class="for-touch">tap to place · hold a block to break it</span></p>
+        </div>
+        <div class="sandbox" id="sandbox" data-stage="sandbox"></div>
+        <div class="sandbox-bar">
+          <div class="hotbar" id="hotbar" role="group" aria-label="Pick a block"></div>
+          <button class="link-btn" id="sandboxClear" type="button">clear the pile</button>
+        </div>
+      </div>
     </section>
   </main>
 

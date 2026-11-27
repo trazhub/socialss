@@ -1,3 +1,5 @@
+import { PIXELS } from "./src/pixels.js";
+
 const USER_ID = "835584835443228702";
 const LANYARD_REST_URL = `https://api.lanyard.rest/v1/users/${USER_ID}`;
 const LANYARD_SOCKET_URL = "wss://api.lanyard.rest/socket";
@@ -104,25 +106,6 @@ if ("IntersectionObserver" in window && !reduceMotion) {
 
 /* ------------------------------------------------------------------ pixel stickers (drawn from text grids) */
 
-const PIXELS = {
-  heart: {
-    pal: { X: "#d9432b", o: "#ff9b86", k: "#7e1f10" },
-    grid: [".kk...kk.", "kXXk.kXXk", "kXoXkXXXk", "kXXXXXXXk", ".kXXXXXk.", "..kXXXk..", "...kXk...", "....k...."],
-  },
-  pickaxe: {
-    pal: { G: "#8e949c", g: "#c9ced4", B: "#8a5a2b", b: "#b07a3e", k: "#2b2b2b" },
-    grid: ["..kkkkkkk..", ".kGggggggGk.", "kGGkkbBkkGGk", "kGk..bB..kGk", "kk...bB...kk", ".....bB.....", ".....bB.....", ".....bB.....", ".....bB.....", ".....kk....."],
-  },
-  block: {
-    pal: { G: "#5cae45", g: "#7ccb5e", D: "#8a5a35", d: "#6f4526", k: "#2b2b2b" },
-    grid: ["kkkkkkkkkk", "kGgGGgGGgk", "kGGgGGGgGk", "kgGGGgGGGk", "kDdDDDdDDk", "kDDDdDDDdk", "kdDDDDdDDk", "kDDdDDDDDk", "kDDDDdDdDk", "kkkkkkkkkk"],
-  },
-  gem: {
-    pal: { C: "#35c8e0", c: "#b5f3fb", B: "#1f8fa8", k: "#17566a" },
-    grid: ["...kkkkk...", "..kcCCCCk..", ".kcCCCCCCk.", "kcCCCCCCCBk", "kCCCCCCCBBk", ".kCCCCCBBk.", "..kCCCBBk..", "...kCBBk...", "....kBk...."],
-  },
-};
-
 $$("[data-pix]").forEach((el) => {
   const def = PIXELS[el.dataset.pix];
   if (!def) return;
@@ -161,6 +144,89 @@ $$("[data-drag]").forEach((el) => {
   el.addEventListener("pointerup", drop);
   el.addEventListener("pointercancel", drop);
 });
+
+/* ------------------------------------------------------------------ 3D toys (three.js is only fetched when one is near the screen) */
+
+function webglAvailable() {
+  try {
+    const c = document.createElement("canvas");
+    return Boolean(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+if (webglAvailable()) {
+  document.documentElement.classList.add("webgl");
+  const sandboxWrap = $("#sandboxWrap");
+  if (sandboxWrap) sandboxWrap.hidden = false;
+
+  const loaders = {
+    cube: () => import("./src/three/cube.js").then((m) => m.mountCube),
+    stickers: () => import("./src/three/stickers.js").then((m) => m.mountStickers),
+    sandbox: () => import("./src/three/sandbox.js").then((m) => m.mountSandbox),
+  };
+  $$("[data-stage]").forEach((host) => {
+    whenVisible(host, async () => {
+      try {
+        const mount = await loaders[host.dataset.stage]();
+        if (host.dataset.stage === "sandbox") mount(host, { hotbar: $("#hotbar"), clearBtn: $("#sandboxClear") });
+        else mount(host);
+        if (host.dataset.stage === "stickers") host.closest(".sticker-sheet")?.classList.add("is-3d");
+      } catch (err) {
+        console.warn("3D scene failed to load", err);
+        // fall back to the flat page
+        document.documentElement.classList.remove("webgl");
+        if (sandboxWrap) sandboxWrap.hidden = true;
+      }
+    }, "350px");
+  });
+}
+
+/* ------------------------------------------------------------------ cursor tilt on cards */
+
+if (!reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  $$(".feature-visual, .desk-item, .sticky, .timeline li").forEach((el) => {
+    el.classList.add("tilt");
+    const strength = el.matches(".timeline li") ? 4 : 9;
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--tilt-x", `${(0.5 - py) * strength}deg`);
+      el.style.setProperty("--tilt-y", `${(px - 0.5) * strength}deg`);
+      el.style.setProperty("--glare-x", `${px * 100}%`);
+      el.style.setProperty("--glare-y", `${py * 100}%`);
+      el.classList.add("is-tilting");
+    });
+    el.addEventListener("pointerleave", () => el.classList.remove("is-tilting"));
+  });
+}
+
+/* ------------------------------------------------------------------ timeline: a pen line that follows your scroll */
+
+const timeline = $(".timeline");
+if (timeline) {
+  const items = $$("li", timeline);
+  let queued = false;
+  const paint = () => {
+    queued = false;
+    const r = timeline.getBoundingClientRect();
+    const mark = window.innerHeight * 0.62;
+    const progress = Math.min(1, Math.max(0, (mark - r.top) / r.height));
+    timeline.style.setProperty("--progress", progress.toFixed(4));
+    items.forEach((li) => li.classList.toggle("is-passed", li.getBoundingClientRect().top + 22 < mark));
+  };
+  const queue = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(paint);
+    }
+  };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  paint();
+}
 
 /* ------------------------------------------------------------------ Instagram reels (official embeds, loaded when near) */
 
