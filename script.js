@@ -186,7 +186,7 @@ if (webglAvailable()) {
 /* ------------------------------------------------------------------ cursor tilt on cards */
 
 if (!reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-  $$(".feature-visual, .desk-item, .sticky, .timeline li").forEach((el) => {
+  $$(".feature-visual, .desk-item, .sticky, .timeline li, .reel").forEach((el) => {
     el.classList.add("tilt");
     const strength = el.matches(".timeline li") ? 4 : 9;
     el.addEventListener("pointermove", (e) => {
@@ -228,42 +228,57 @@ if (timeline) {
   paint();
 }
 
-/* ------------------------------------------------------------------ Instagram reels (official embeds, loaded when near) */
+/* ------------------------------------------------------------------ edits (self-hosted videos in public/videos) */
 
-// To show a newer post, copy its code from the URL (instagram.com/reel/THIS_PART/) into a figure with data-ig in index.html.
-const reelsBox = $("#reels");
-if (reelsBox) {
-  whenVisible(reelsBox, () => {
-    $$(".reel", reelsBox).forEach((fig) => {
-      const frame = $(".reel-frame", fig);
-      const code = fig.dataset.ig;
-      if (!frame || !code) return;
-      const iframe = document.createElement("iframe");
-      iframe.src = `https://www.instagram.com/reel/${code}/embed/`;
-      iframe.title = `Instagram video: ${$(".hand", fig)?.textContent || code}`;
-      iframe.loading = "lazy";
-      iframe.allowFullscreen = true;
-      iframe.setAttribute("scrolling", "no");
-      iframe.setAttribute("allow", "encrypted-media; fullscreen; picture-in-picture");
-      frame.append(iframe);
-    });
-  }, "300px");
+// To add an edit: put NAME.mp4 and a NAME.jpg cover in public/videos/, then add a figure with data-video="NAME" in index.html.
+const reels = $$(".reel[data-video]");
+const reelVideos = [];
 
-  // Instagram's player reports its real height, so each frame fits its video with no blank space.
-  window.addEventListener("message", (e) => {
-    if (e.origin !== "https://www.instagram.com") return;
-    let data = e.data;
-    try {
-      if (typeof data === "string") data = JSON.parse(data);
-    } catch {
-      return;
-    }
-    const height = data?.type === "MEASURE" ? Number(data.details?.height) : 0;
-    if (!height) return;
-    $$("iframe", reelsBox).forEach((f) => {
-      if (f.contentWindow === e.source) f.parentElement.style.height = `${Math.round(height)}px`;
-    });
+function setSound(video, on) {
+  reelVideos.forEach((v) => {
+    const isThis = v === video && on;
+    v.muted = !isThis;
+    const btn = $(".sound-btn", v.parentElement);
+    btn?.setAttribute("aria-pressed", String(isThis));
+    if (btn) btn.textContent = isThis ? "sound on" : "sound off";
+    v.closest(".reel")?.classList.toggle("is-loud", isThis);
   });
+  if (on && video.paused) video.play().catch(() => {});
+}
+
+reels.forEach((fig) => {
+  const frame = $(".reel-frame", fig);
+  const name = fig.dataset.video;
+  const video = document.createElement("video");
+  video.poster = `videos/${name}.jpg`;
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.preload = "none";
+  video.setAttribute("aria-label", `Video: ${$(".hand", fig)?.textContent || name}`);
+  frame.prepend(video);
+  reelVideos.push(video);
+
+  const toggle = () => setSound(video, video.muted);
+  video.addEventListener("click", toggle);
+  $(".sound-btn", frame)?.addEventListener("click", toggle);
+});
+
+// Each edit plays (muted) while it is mostly on screen and pauses when it leaves.
+if (reelVideos.length && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const v = e.target;
+      if (e.isIntersecting) {
+        if (!v.src) v.src = `videos/${v.closest(".reel").dataset.video}.mp4`;
+        if (!reduceMotion || !v.muted) v.play().catch(() => {});
+      } else {
+        v.pause();
+        if (!v.muted) setSound(v, false);
+      }
+    }
+  }, { threshold: 0.55 });
+  reelVideos.forEach((v) => io.observe(v));
 }
 
 /* ------------------------------------------------------------------ share + spark */
